@@ -290,6 +290,11 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
           <EmployeesView
             salaries={salaries}
             periodeActive={periodeActive}
+            contrats={contrats}
+            evenementsPresence={evenementsPresence}
+            demandesConges={demandesConges}
+            bulletins={bulletins}
+            procedures={procedures}
             onSaveSalarie={upsertSalarie}
             onDeleteSalarie={deleteSalarie}
             showNotification={showNotification}

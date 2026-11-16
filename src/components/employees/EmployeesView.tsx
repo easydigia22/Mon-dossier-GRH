@@ -16,13 +16,20 @@ import {
   Printer,
   Trash2
 } from 'lucide-react';
-import { PieceDossier, Salarie, SituationFamiliale, StatutSalarie } from '../../types';
+import { BulletinPaie, Contrat, DemandeConge, EvenementPresence, PieceDossier, ProcedureDisciplinaire, Salarie, SituationFamiliale, StatutSalarie } from '../../types';
 import { formatMAD, formatDateJJMMAAAA } from '../../services/exportService';
 import { calculerAncienneteAnnees, getTauxAnciennete } from '../../services/payrollEngine';
+import { construireChronologieSalarie } from '../../services/dossierSalarieUnifie';
+import { ChronologieSalarie } from './ChronologieSalarie';
 
 interface EmployeesViewProps {
   salaries: Salarie[];
   periodeActive: string;
+  contrats: Contrat[];
+  evenementsPresence: EvenementPresence[];
+  demandesConges: DemandeConge[];
+  bulletins: BulletinPaie[];
+  procedures: ProcedureDisciplinaire[];
   onSaveSalarie: (sal: Salarie) => void;
   onDeleteSalarie?: (id: string) => void;
   showNotification: (msg: string, type: 'success' | 'info' | 'warning' | 'error') => void;
@@ -31,6 +38,11 @@ interface EmployeesViewProps {
 export const EmployeesView: React.FC<EmployeesViewProps> = ({
   salaries,
   periodeActive,
+  contrats,
+  evenementsPresence,
+  demandesConges,
+  bulletins,
+  procedures,
   onSaveSalarie,
   onDeleteSalarie,
   showNotification
@@ -40,6 +52,10 @@ export const EmployeesView: React.FC<EmployeesViewProps> = ({
   const [salarieSelectionne, setSalarieSelectionne] = useState<Salarie | null>(null);
   const [modalEditionOuverte, setModalEditionOuverte] = useState(false);
   const [nouveauSalarie, setNouveauSalarie] = useState<Partial<Salarie> | null>(null);
+
+  const chronologieSalarieSelectionne = salarieSelectionne
+    ? construireChronologieSalarie({ salaries, contrats, evenementsPresence, demandesConges, bulletins, procedures }, salarieSelectionne.id)
+    : [];
 
   const salariesFiltres = salaries.filter((s) => {
     const matchTexte =
@@ -579,6 +595,8 @@ ${corps}
                   ))}
                 </div>
               </div>
+
+              <ChronologieSalarie evenements={chronologieSalarieSelectionne} />
             </div>
 
             <div className="p-4 border-t border-[#ECE3D6] bg-slate-50 flex justify-between gap-2 sticky bottom-0">
