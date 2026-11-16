@@ -421,6 +421,7 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
             entreprise={entreprise}
             salaries={salaries}
             periodeActive={periodeActive}
+            onSaveSalarie={upsertSalarie}
           />
         )}
 

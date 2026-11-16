@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Printer, Eye, User, Calendar, Award, CheckCircle2 } from 'lucide-react';
+import { FileText, Printer, Eye, User, Calendar, Award, CheckCircle2, FolderCheck, Circle, AlertTriangle } from 'lucide-react';
 import { Entreprise, Salarie } from '../../types';
 import { formatMAD, formatDateJJMMAAAA } from '../../services/exportService';
 
@@ -7,6 +7,7 @@ interface DocumentsViewProps {
   entreprise: Entreprise;
   salaries: Salarie[];
   periodeActive: string;
+  onSaveSalarie: (salarie: Salarie) => void;
 }
 
 export type TypeDocumentRH =
@@ -20,7 +21,8 @@ export type TypeDocumentRH =
 export const DocumentsView: React.FC<DocumentsViewProps> = ({
   entreprise,
   salaries,
-  periodeActive
+  periodeActive,
+  onSaveSalarie
 }) => {
   const [docActif, setDocActif] = useState<TypeDocumentRH>('attestation_travail');
   const [salarieId, setSalarieId] = useState<string>(salaries[0]?.id || '');
@@ -29,6 +31,16 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleTogglePiece = (pieceId: string) => {
+    if (!salarie) return;
+    onSaveSalarie({
+      ...salarie,
+      checklistDossier: salarie.checklistDossier.map((piece) => piece.id === pieceId
+        ? { ...piece, estFournie: !piece.estFournie, dateReception: !piece.estFournie ? new Date().toISOString().slice(0, 10) : undefined }
+        : piece)
+    });
   };
 
   // Sans salarié, tous les modèles ci-dessous liraient `salarie.xxx` sur `undefined`
@@ -53,6 +65,26 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Panneau de sélection des modèles */}
+      <section className="bg-white border border-[#ECE3D6] rounded-2xl p-5 shadow-sm no-print" aria-labelledby="coffre-title">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#E4F3F1] text-[#149D92] flex items-center justify-center shrink-0"><FolderCheck className="w-5 h-5" /></div>
+            <div><h1 id="coffre-title" className="text-lg font-bold text-[#1C2459]">Coffre documentaire pédagogique</h1><p className="text-xs text-slate-500 mt-0.5">Pièces fictives rattachées au dossier de {salarie.prenom} {salarie.nom}. Aucun document personnel réel n’est demandé.</p></div>
+          </div>
+          <button onClick={handlePrint} className="px-3 py-2 text-xs font-semibold border border-[#ECE3D6] rounded-lg text-[#1C2459] hover:bg-slate-50 flex items-center gap-1.5"><Printer className="w-4 h-4" />Imprimer la checklist</button>
+        </div>
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-2">
+          {salarie.checklistDossier.map((piece) => (
+            <button key={piece.id} type="button" onClick={() => handleTogglePiece(piece.id)} className={`text-left rounded-lg border p-3 flex items-start gap-2 transition-colors ${piece.estFournie ? 'border-emerald-200 bg-emerald-50/60' : piece.estObligatoire ? 'border-amber-200 bg-amber-50/60' : 'border-[#ECE3D6] bg-white'}`}>
+              {piece.estFournie ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" /> : piece.estObligatoire ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" /> : <Circle className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />}
+              <span className="min-w-0"><span className="block text-xs font-semibold text-slate-800">{piece.nom}</span><span className="block mt-0.5 text-[10px] text-slate-500">{piece.estFournie ? `Reçue${piece.dateReception ? ` le ${formatDateJJMMAAAA(piece.dateReception)}` : ''}` : piece.estObligatoire ? 'Obligatoire — à compléter' : 'Optionnelle'} · {piece.categorie}</span></span>
+            </button>
+          ))}
+        </div>
+        {salarie.checklistDossier.filter((piece) => piece.estObligatoire && !piece.estFournie).length > 0 && <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{salarie.checklistDossier.filter((piece) => piece.estObligatoire && !piece.estFournie).length} pièce(s) obligatoire(s) manquante(s). Cliquez sur une pièce pour simuler sa réception.</p>}
+      </section>
+
       {/* Panneau de sélection des modèles */}
       <div className="bg-white border border-[#ECE3D6] rounded-2xl p-5 shadow-sm no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
