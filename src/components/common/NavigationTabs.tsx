@@ -7,6 +7,7 @@ import {
   FileSignature,
   Clock,
   CalendarDays,
+  BellRing,
   Gavel,
   Calculator,
   Receipt,
@@ -27,6 +28,8 @@ import {
 
 export type OngletNavigation =
   | 'dashboard'
+  | 'pilotage_rh'
+  | 'calendrier_rh'
   | 'entreprise'
   | 'salaries'
   | 'contrats'
@@ -50,6 +53,7 @@ interface NavigationTabsProps {
   onSelectOnglet: (onglet: OngletNavigation) => void;
   nombreSalaries: number;
   nombreMissions: number;
+  nombreAlertesRH?: number;
   /** Masque l'onglet « Espace Formateur » pour les comptes stagiaire */
   afficherEspaceFormateur?: boolean;
   afficherAdministration?: boolean;
@@ -68,6 +72,7 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
   onSelectOnglet,
   nombreSalaries,
   nombreMissions,
+  nombreAlertesRH = 0,
   afficherEspaceFormateur = true,
   afficherAdministration = false,
   afficherSuperAdmin = false,
@@ -86,6 +91,8 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
 
   const items: { id: OngletNavigation; label: string; icon: any; badge?: number }[] = [
     { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+    { id: 'pilotage_rh', label: 'Centre de pilotage RH', icon: BellRing, badge: nombreAlertesRH },
+    { id: 'calendrier_rh', label: 'Calendrier RH', icon: CalendarDays },
     { id: 'entreprise', label: 'Mon entreprise', icon: Building2 },
     { id: 'salaries', label: 'Dossiers du personnel', icon: Users, badge: nombreSalaries },
     { id: 'contrats', label: 'Contrats', icon: FileSignature },

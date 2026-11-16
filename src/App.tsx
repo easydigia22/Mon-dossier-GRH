@@ -11,10 +11,14 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Copyright, CopyrightImpression } from './components/common/Copyright';
 import { CheckCircle2, AlertTriangle, Info, X, Loader2 } from 'lucide-react';
 import type { UserRole } from './services/profile';
+import { calculerAlertesRH } from './services/alertesRH';
+import { construireEvenementsCalendrierRH } from './services/calendrierRH';
 
 // Chargement différé des vues : seule la vue affichée est téléchargée, ce qui
 // réduit fortement le poids du premier chargement (critique pour un partage WhatsApp).
 const DashboardView = lazy(() => import('./components/dashboard/DashboardView').then((m) => ({ default: m.DashboardView })));
+const CentrePilotageRH = lazy(() => import('./components/dashboard/CentrePilotageRH').then((m) => ({ default: m.CentrePilotageRH })));
+const CalendrierRH = lazy(() => import('./components/dashboard/CalendrierRH').then((m) => ({ default: m.CalendrierRH })));
 const FormateurDashboard = lazy(() => import('./components/dashboard/FormateurDashboard').then((m) => ({ default: m.FormateurDashboard })));
 const CompanyView = lazy(() => import('./components/company/CompanyView').then((m) => ({ default: m.CompanyView })));
 const EmployeesView = lazy(() => import('./components/employees/EmployeesView').then((m) => ({ default: m.EmployeesView })));
@@ -118,6 +122,8 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
     setOngletActifBrut(ongletsFormateur.includes(onglet) && !estFormateur ? 'dashboard' : onglet);
   };
   const [selectedSalarieIdPourBulletin, setSelectedSalarieIdPourBulletin] = useState<string | undefined>(undefined);
+  const alertesRH = calculerAlertesRH({ salaries, contrats, demandesConges, bulletins, periodeActive });
+  const evenementsCalendrierRH = construireEvenementsCalendrierRH({ salaries, contrats, evenementsPresence, demandesConges, bulletins });
 
   const handleVoirBulletin = (salarieId: string) => {
     setSelectedSalarieIdPourBulletin(salarieId);
@@ -204,6 +210,7 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
         onSelectOnglet={setOngletActif}
         nombreSalaries={salaries.length}
         nombreMissions={missions.length}
+        nombreAlertesRH={alertesRH.length}
         afficherEspaceFormateur={estFormateur}
         afficherAdministration={estAdmin}
         afficherSuperAdmin={estSuperAdmin}
@@ -277,6 +284,9 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
             />
           )
         )}
+
+        {ongletActif === 'pilotage_rh' && <CentrePilotageRH alertes={alertesRH} onNavigate={setOngletActif} />}
+        {ongletActif === 'calendrier_rh' && <CalendrierRH evenements={evenementsCalendrierRH} onNavigate={setOngletActif} />}
 
         {ongletActif === 'entreprise' && (
           <CompanyView
