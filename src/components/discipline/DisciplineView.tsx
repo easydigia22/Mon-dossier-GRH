@@ -25,7 +25,9 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
   entreprise,
   showNotification
 }) => {
-  const [salarieActifId, setSalarieActifId] = useState<string>(salaries[0]?.id || '');
+  const [salarieChoisiId, setSalarieActifId] = useState<string>(salaries[0]?.id || '');
+  // Les salariés peuvent arriver après le montage : on retombe alors sur le premier de la liste affichée.
+  const salarieActifId = salaries.some((s) => s.id === salarieChoisiId) ? salarieChoisiId : salaries[0]?.id || '';
   const salarieActif = salaries.find((s) => s.id === salarieActifId);
 
   const procedureOuverte = procedures.find((p) => p.salarieId === salarieActifId && p.statut === 'ouverte');
