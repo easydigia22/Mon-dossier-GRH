@@ -16,8 +16,11 @@ alter table public.competences_referentiel enable row level security;
 alter table public.entretiens_evaluation enable row level security;
 alter table public.actions_developpement enable row level security;
 
+drop policy if exists "owner_all" on public.competences_referentiel;
 create policy "owner_all" on public.competences_referentiel for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "owner_all" on public.entretiens_evaluation;
 create policy "owner_all" on public.entretiens_evaluation for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "owner_all" on public.actions_developpement;
 create policy "owner_all" on public.actions_developpement for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 revoke all on public.competences_referentiel from anon;

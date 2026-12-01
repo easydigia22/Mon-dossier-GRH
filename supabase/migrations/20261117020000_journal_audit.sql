@@ -6,6 +6,7 @@ create table if not exists public.journal_audit (
   primary key (user_id, id)
 );
 alter table public.journal_audit enable row level security;
+drop policy if exists "owner_all" on public.journal_audit;
 create policy "owner_all" on public.journal_audit for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
