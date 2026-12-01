@@ -81,6 +81,23 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
 
   const historiqueClos = procedures.filter((p) => p.salarieId === salarieActifId && p.statut === 'cloturee');
 
+  // Rouvre une procédure clôturée pour correction ; une seule ouverte par salarié.
+  const modifierProcedure = (p: ProcedureDisciplinaire) => {
+    if (procedureOuverte && procedureOuverte.id !== p.id) {
+      showNotification('Une procédure est déjà ouverte pour ce salarié : clôturez-la ou supprimez-la d\'abord.', 'warning');
+      return;
+    }
+    const rouverte = { ...p, statut: 'ouverte' as const };
+    onSaveProcedure(rouverte);
+    setProcedureEnCours(rouverte);
+  };
+
+  const supprimerProcedure = (p: ProcedureDisciplinaire) => {
+    if (!window.confirm('Supprimer définitivement cette procédure disciplinaire ?')) return;
+    onDeleteProcedure(p.id);
+    if (procedureEnCours?.id === p.id) setProcedureEnCours(null);
+  };
+
   return (
     <div className="space-y-6">
       {/* En-tête */}
@@ -162,12 +179,20 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             <Clock className="w-3.5 h-3.5 text-slate-500" />
             Procédure clôturée — consultation et impression uniquement, aucune modification possible.
           </span>
-          <button
-            onClick={() => setProcedureEnCours(null)}
-            className="text-[11px] font-semibold text-[#1C2459] hover:underline shrink-0"
-          >
-            Fermer
-          </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <button onClick={() => modifierProcedure(procedure)} className="text-[11px] font-semibold text-[#149D92] hover:underline">
+              Modifier
+            </button>
+            <button onClick={() => supprimerProcedure(procedure)} className="text-[11px] font-semibold text-red-600 hover:underline">
+              Supprimer
+            </button>
+            <button
+              onClick={() => setProcedureEnCours(null)}
+              className="text-[11px] font-semibold text-[#1C2459] hover:underline"
+            >
+              Fermer
+            </button>
+          </div>
         </div>
       )}
 
@@ -182,10 +207,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
               </h2>
               {!lectureSeule && (
                 <button
-                  onClick={() => {
-                    onDeleteProcedure(procedure.id);
-                    setProcedureEnCours(null);
-                  }}
+                  onClick={() => supprimerProcedure(procedure)}
                   className="text-[11px] text-red-600 hover:underline"
                 >
                   Supprimer cette procédure (ouverte par erreur)
@@ -649,9 +671,17 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
                 <span>
                   {p.typeFaute === 'grave' ? 'Faute grave' : 'Faute légère'} — {p.sanction} — constatée le {formatDateJJMMAAAA(p.dateConstatation)}
                 </span>
-                <button onClick={() => setProcedureEnCours(p)} className="text-[#149D92] font-semibold hover:underline">
-                  Voir
-                </button>
+                <span className="flex items-center gap-3">
+                  <button onClick={() => setProcedureEnCours(p)} className="text-[#1C2459] font-semibold hover:underline">
+                    Voir
+                  </button>
+                  <button onClick={() => modifierProcedure(p)} className="text-[#149D92] font-semibold hover:underline">
+                    Modifier
+                  </button>
+                  <button onClick={() => supprimerProcedure(p)} className="text-red-600 font-semibold hover:underline">
+                    Supprimer
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
