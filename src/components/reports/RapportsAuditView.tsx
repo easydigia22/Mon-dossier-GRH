@@ -1,0 +1,28 @@
+import { useMemo, useState } from 'react';
+import { Download, FileBarChart2, History, Trash2 } from 'lucide-react';
+import type { BulletinPaie, Contrat, EvenementAudit, EvenementPresence, Salarie } from '../../types';
+import { calculerRapportRH } from '../../services/rapportsRH';
+import { exporterRapportCSV } from '../../services/exportService';
+
+interface Props { salaries: Salarie[]; contrats: Contrat[]; evenementsPresence: EvenementPresence[]; bulletins: BulletinPaie[]; periode: string; journal: EvenementAudit[]; onClearJournal: () => void; }
+const devises = (n: number) => `${n.toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2})} MAD`;
+export function RapportsAuditView({ salaries, contrats, evenementsPresence, bulletins, periode, journal, onClearJournal }: Props) {
+  const [filtre, setFiltre] = useState('tous');
+  const rapport = useMemo(() => calculerRapportRH({ salaries, contrats, evenementsPresence, bulletins, periode }), [salaries, contrats, evenementsPresence, bulletins, periode]);
+  const exporter = () => exporterRapportCSV([
+    ['Rapport pédagogique SIMULRH', periode], ['Indicateur','Valeur'],
+    ['Effectif actif',String(rapport.effectifActif)], ['Effectif sorti',String(rapport.effectifSorti)], ['Effectif suspendu',String(rapport.effectifSuspendu)],
+    ['Contrats en cours',String(rapport.contratsEnCours)], ['Contrats CDD',String(rapport.contratsCDD)], ['Fins de CDD sur la période',String(rapport.finsCDD)],
+    ['Nombre d’absences approuvées',String(rapport.nombreAbsences)], ['Jours d’absence',String(rapport.joursAbsence)],
+    ['Masse salariale brute',String(rapport.masseBrute)], ['Masse salariale nette',String(rapport.masseNette)],
+    ['Type de contrat','Nombre'], ...rapport.detailContrats.map((c) => [c.type,String(c.nombre)])
+  ], `Rapport_RH_${periode}.csv`);
+  const visible = journal.filter((e) => filtre === 'tous' || e.categorie === filtre);
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#1C2459] p-6 text-white"><div className="flex items-center gap-3"><FileBarChart2 className="h-6 w-6 text-[#5ED4C7]"/><div><h1 className="font-display text-xl font-semibold">Rapports & traçabilité</h1><p className="mt-1 text-sm text-white/75">Synthèse pédagogique RH et historique des opérations.</p></div></div><button onClick={exporter} className="inline-flex items-center gap-2 rounded-lg bg-[#149D92] px-4 py-2 text-xs font-semibold"><Download className="h-4 w-4"/>Exporter CSV</button></header>
+    <section><h2 className="mb-3 font-display text-base font-semibold text-[#1C2459]">Rapport RH · {periode}</h2><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
+      ['Effectif actif',rapport.effectifActif],['Contrats en cours',rapport.contratsEnCours],['Fins de CDD sur la période',rapport.finsCDD],['Absences approuvées',`${rapport.nombreAbsences} · ${rapport.joursAbsence.toLocaleString('fr-FR')} j`],['Effectif sorti',rapport.effectifSorti],['Effectif suspendu',rapport.effectifSuspendu],['Masse salariale brute',devises(rapport.masseBrute)],['Masse salariale nette',devises(rapport.masseNette)]
+    ].map(([label,value]) => <article key={String(label)} className="rounded-xl border border-[#ECE3D6] bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-lg font-bold text-[#1C2459]">{value}</p></article>)}</div><div className="mt-4 rounded-xl border border-[#ECE3D6] bg-white p-4"><h3 className="text-sm font-semibold text-[#1C2459]">Répartition des contrats</h3>{rapport.detailContrats.length ? <ul className="mt-2 flex flex-wrap gap-2">{rapport.detailContrats.map((c) => <li key={c.type} className="rounded-full bg-[#F0FAF8] px-3 py-1 text-xs">{c.type} : {c.nombre}</li>)}</ul> : <p className="mt-2 text-xs text-slate-500">Aucun contrat enregistré.</p>}</div></section>
+    <section className="rounded-2xl border border-[#ECE3D6] bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><History className="h-5 w-5 text-[#149D92]"/><div><h2 className="font-display text-base font-semibold text-[#1C2459]">Journal des opérations</h2><p className="text-xs text-slate-500">Historique limité aux métadonnées, sans données d’authentification.</p></div></div><div className="flex gap-2"><select aria-label="Filtrer le journal" value={filtre} onChange={(e) => setFiltre(e.target.value)} className="rounded-lg border border-[#ECE3D6] px-2 py-1 text-xs"><option value="tous">Toutes catégories</option>{['salarie','contrat','presence','conge','paie','discipline','recrutement','competence','entretien','formation'].map((v) => <option key={v} value={v}>{v}</option>)}</select><button onClick={() => { if (confirm('Vider définitivement le journal des opérations ?')) onClearJournal(); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4"/>Vider</button></div></div>{visible.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Aucune opération enregistrée dans cette catégorie.</p> : <ul className="mt-3 divide-y divide-slate-100">{visible.map((e) => <li key={e.id} className="flex flex-wrap justify-between gap-2 py-3"><div><span className="rounded bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase text-slate-600">{e.categorie}</span><p className="mt-1 text-sm font-medium text-[#1C2459]">{e.resume}</p><p className="text-xs text-slate-500">{e.action} · {e.cible}</p></div><time className="text-xs text-slate-400">{new Date(e.date).toLocaleString('fr-FR')}</time></li>)}</ul>}</section>
+  </div>;
+}

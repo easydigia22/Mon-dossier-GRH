@@ -38,7 +38,12 @@ const COLLECTIONS: Collection[] = [
     extra: (i) => ({ code_invitation: i.codeInvitation ?? null, etablissement_id: i.etablissementId ?? null }),
     select: 'id, data, etablissement_id'
   },
-  { table: 'procedures', rows: (s) => s.procedures ?? [], extra: (i) => ({ salarie_id: i.salarieId }) }
+  { table: 'procedures', rows: (s) => s.procedures ?? [], extra: (i) => ({ salarie_id: i.salarieId }) },
+  { table: 'candidats_recrutement', rows: (s) => s.candidatsRecrutement ?? [] },
+  { table: 'competences_referentiel', rows: (s) => s.competencesReferentiel ?? [] },
+  { table: 'entretiens_evaluation', rows: (s) => s.entretiensEvaluation ?? [], extra: (i) => ({ salarie_id: i.salarieId }) },
+  { table: 'actions_developpement', rows: (s) => s.actionsDeveloppement ?? [], extra: (i) => ({ salarie_id: i.salarieId ?? null }) },
+  { table: 'journal_audit', rows: (s) => s.journalAudit ?? [] }
 ];
 
 const PAGE_SIZE = 1000;
@@ -134,6 +139,11 @@ export async function loadCloudState(): Promise<AppDatabaseState | null> {
     tentatives: byTable.tentatives,
     classes: byTable.classes,
     procedures: byTable.procedures,
+    candidatsRecrutement: byTable.candidats_recrutement,
+    competencesReferentiel: byTable.competences_referentiel,
+    entretiensEvaluation: byTable.entretiens_evaluation,
+    actionsDeveloppement: byTable.actions_developpement,
+    journalAudit: byTable.journal_audit,
     parametresApp: paramsRow?.data
   };
 }

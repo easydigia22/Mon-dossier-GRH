@@ -544,3 +544,27 @@ export interface ProcedureDisciplinaire {
   creeLe: string;
   misAJourLe: string;
 }
+
+// ============================================================
+// Module Recrutement & Intégration (données fictives)
+// ============================================================
+export type StatutCandidatRecrutement = 'candidature' | 'entretien' | 'proposition' | 'integration' | 'termine' | 'refuse';
+export type EtapeIntegration = 'contrat' | 'accueil' | 'cnss' | 'materiel' | 'securite' | 'equipe';
+export interface ChecklistIntegration { etape: EtapeIntegration; terminee: boolean; }
+export interface CandidatRecrutement {
+  id: string; nom: string; prenom: string; emailFictif?: string; poste: string; source: string;
+  dateCandidature: string; statut: StatutCandidatRecrutement; notesEntretien?: string;
+  dateEntretien?: string; salairePropose?: number; datePrisePoste?: string;
+  checklistIntegration?: ChecklistIntegration[]; creeLe: string; misAJourLe: string;
+}
+
+export type NiveauCompetence = 'a_acquerir' | 'en_cours' | 'maitrise' | 'expert';
+export type TypeActionDeveloppement = 'formation' | 'tutorat' | 'mise_en_situation';
+export type StatutActionDeveloppement = 'a_planifier' | 'planifiee' | 'en_cours' | 'realisee' | 'annulee';
+export interface CompetenceReferentiel { id: string; nom: string; categorie: string; description: string; creeLe: string; }
+export interface EvaluationCompetence { competenceId: string; niveau: NiveauCompetence; commentaire?: string; }
+export interface ObjectifEntretien { id: string; description: string; echeance?: string; statut: 'a_faire' | 'en_cours' | 'atteint'; }
+export interface EntretienEvaluation { id: string; salarieId: string; date: string; evaluations: EvaluationCompetence[]; objectifs: ObjectifEntretien[]; commentaire?: string; creeLe: string; }
+export interface ActionDeveloppement { id: string; titre: string; salarieId?: string; competenceId?: string; entretienId?: string; type: TypeActionDeveloppement; statut: StatutActionDeveloppement; dateDebut?: string; dateFin?: string; coutEstime?: number; commentaire?: string; creeLe: string; }
+export type CategorieAudit = 'salarie' | 'contrat' | 'presence' | 'conge' | 'paie' | 'discipline' | 'recrutement' | 'competence' | 'entretien' | 'formation';
+export interface EvenementAudit { id: string; date: string; categorie: CategorieAudit; action: 'creation' | 'modification' | 'suppression' | 'validation' | 'cloture'; cible: string; resume: string; }

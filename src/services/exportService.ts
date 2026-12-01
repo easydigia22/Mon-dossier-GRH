@@ -65,6 +65,13 @@ export function exporterJSON(data: any, nomFichier: string): void {
   URL.revokeObjectURL(url);
 }
 
+export function exporterRapportCSV(lignes: string[][], nomFichier: string): void {
+  const csv = '\uFEFF' + lignes.map((ligne) => ligne.map((cellule) => `"${String(cellule ?? '').replaceAll('"', '""')}"`).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = nomFichier.endsWith('.csv') ? nomFichier : `${nomFichier}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
 /**
  * Ligne de suivi d'un stagiaire, telle qu'exportée par le tableau de bord formateur.
  */

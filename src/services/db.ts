@@ -19,6 +19,11 @@ export interface AppDatabaseState {
   tentatives: any[];
   classes: any[];
   procedures?: any[];
+  candidatsRecrutement?: any[];
+  competencesReferentiel?: any[];
+  entretiensEvaluation?: any[];
+  actionsDeveloppement?: any[];
+  journalAudit?: any[];
   rubriquesSaisies?: any[];
   parametresApp: {
     periodeActive: string;

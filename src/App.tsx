@@ -19,6 +19,9 @@ import { construireEvenementsCalendrierRH } from './services/calendrierRH';
 const DashboardView = lazy(() => import('./components/dashboard/DashboardView').then((m) => ({ default: m.DashboardView })));
 const CentrePilotageRH = lazy(() => import('./components/dashboard/CentrePilotageRH').then((m) => ({ default: m.CentrePilotageRH })));
 const CalendrierRH = lazy(() => import('./components/dashboard/CalendrierRH').then((m) => ({ default: m.CalendrierRH })));
+const RecruitmentView = lazy(() => import('./components/recruitment/RecruitmentView').then((m) => ({ default: m.RecruitmentView })));
+const CompetencesFormationView = lazy(() => import('./components/competences/CompetencesFormationView').then((m) => ({ default: m.CompetencesFormationView })));
+const RapportsAuditView = lazy(() => import('./components/reports/RapportsAuditView').then((m) => ({ default: m.RapportsAuditView })));
 const FormateurDashboard = lazy(() => import('./components/dashboard/FormateurDashboard').then((m) => ({ default: m.FormateurDashboard })));
 const CompanyView = lazy(() => import('./components/company/CompanyView').then((m) => ({ default: m.CompanyView })));
 const EmployeesView = lazy(() => import('./components/employees/EmployeesView').then((m) => ({ default: m.EmployeesView })));
@@ -100,6 +103,13 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
     upsertContrat,
     deleteContrat,
     procedures,
+    candidatsRecrutement,
+    upsertCandidatRecrutement,
+    deleteCandidatRecrutement,
+    restaurerCandidatsRecrutement,
+    competencesReferentiel, entretiensEvaluation, actionsDeveloppement,
+    journalAudit, ajouterEvenementAudit, viderJournalAudit, restaurerJournalAudit,
+    upsertCompetence, deleteCompetence, upsertEntretien, deleteEntretien, upsertActionDeveloppement, deleteActionDeveloppement,
     upsertProcedure,
     deleteProcedure,
     upsertEvenementPresence,
@@ -167,6 +177,9 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
     tentatives,
     classes,
     procedures,
+    candidatsRecrutement,
+    competencesReferentiel, entretiensEvaluation, actionsDeveloppement,
+    journalAudit,
     parametresApp: {
       periodeActive,
       modePedagogique,
@@ -183,6 +196,11 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
     if (state.demandesConges) demandesConges.splice(0, demandesConges.length, ...state.demandesConges);
     if (state.classes) setClasses(state.classes);
     if (state.procedures) procedures.splice(0, procedures.length, ...state.procedures);
+    if (state.candidatsRecrutement) restaurerCandidatsRecrutement(state.candidatsRecrutement);
+    if (state.competencesReferentiel) competencesReferentiel.splice(0, competencesReferentiel.length, ...state.competencesReferentiel);
+    if (state.entretiensEvaluation) entretiensEvaluation.splice(0, entretiensEvaluation.length, ...state.entretiensEvaluation);
+    if (state.actionsDeveloppement) actionsDeveloppement.splice(0, actionsDeveloppement.length, ...state.actionsDeveloppement);
+    if (state.journalAudit) restaurerJournalAudit(state.journalAudit);
     if (state.parametresApp) {
       if (state.parametresApp.periodeActive) setPeriodeActive(state.parametresApp.periodeActive);
       if (state.parametresApp.modePedagogique) setModePedagogique(state.parametresApp.modePedagogique);
@@ -295,6 +313,18 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
             showNotification={showNotification}
           />
         )}
+
+        {ongletActif === 'recrutement' && (
+          <RecruitmentView
+            candidats={candidatsRecrutement}
+            onSaveCandidat={upsertCandidatRecrutement}
+            onDeleteCandidat={deleteCandidatRecrutement}
+            onNavigate={setOngletActif}
+            showNotification={showNotification}
+          />
+        )}
+        {ongletActif === 'competences_formation' && <CompetencesFormationView salaries={salaries} competences={competencesReferentiel} entretiens={entretiensEvaluation} actions={actionsDeveloppement} onSaveCompetence={upsertCompetence} onDeleteCompetence={deleteCompetence} onSaveEntretien={upsertEntretien} onDeleteEntretien={deleteEntretien} onSaveAction={upsertActionDeveloppement} onDeleteAction={deleteActionDeveloppement} />}
+        {ongletActif === 'rapports_audit' && <RapportsAuditView salaries={salaries} contrats={contrats} evenementsPresence={evenementsPresence} bulletins={bulletins} periode={periodeActive} journal={journalAudit} onClearJournal={viderJournalAudit} />}
 
         {ongletActif === 'salaries' && (
           <EmployeesView

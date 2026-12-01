@@ -12,8 +12,14 @@ import {
   supprimerRubrique as supprimerRubriqueStore
 } from '../services/rubriques';
 import { REGLES_JURIDIQUES_MAROC } from '../services/rulesData';
+import { normaliserCandidat, normaliserCandidatsRecrutement } from '../services/recrutement';
 import {
   BulletinPaie,
+  CandidatRecrutement,
+  CompetenceReferentiel,
+  EntretienEvaluation,
+  ActionDeveloppement,
+  EvenementAudit,
   ClassePedagogique,
   Contrat,
   DemandeConge,
@@ -49,6 +55,11 @@ export function useAppData() {
   const [tentatives, setTentatives] = useState<TentativeExercice[]>([]);
   const [classes, setClasses] = useState<ClassePedagogique[]>([]);
   const [procedures, setProcedures] = useState<ProcedureDisciplinaire[]>([]);
+  const [candidatsRecrutement, setCandidatsRecrutement] = useState<CandidatRecrutement[]>([]);
+  const [competencesReferentiel, setCompetencesReferentiel] = useState<CompetenceReferentiel[]>([]);
+  const [entretiensEvaluation, setEntretiensEvaluation] = useState<EntretienEvaluation[]>([]);
+  const [actionsDeveloppement, setActionsDeveloppement] = useState<ActionDeveloppement[]>([]);
+  const [journalAudit, setJournalAudit] = useState<EvenementAudit[]>([]);
 
   // Paramètres d'exécution
   const [periodeActive, setPeriodeActive] = useState<string>('2025-01');
@@ -90,6 +101,11 @@ export function useAppData() {
           if (stored.tentatives) setTentatives(stored.tentatives);
           if (stored.classes) setClasses(stored.classes);
           if (stored.procedures) setProcedures(stored.procedures);
+          if (stored.candidatsRecrutement) setCandidatsRecrutement(normaliserCandidatsRecrutement(stored.candidatsRecrutement));
+          if (stored.competencesReferentiel) setCompetencesReferentiel(stored.competencesReferentiel);
+          if (stored.entretiensEvaluation) setEntretiensEvaluation(stored.entretiensEvaluation);
+          if (stored.actionsDeveloppement) setActionsDeveloppement(stored.actionsDeveloppement);
+          if (stored.journalAudit) setJournalAudit(stored.journalAudit);
           if (stored.parametresApp) {
             setPeriodeActive(stored.parametresApp.periodeActive || '2025-01');
             setModePedagogique(stored.parametresApp.modePedagogique || 'demonstration');
@@ -125,6 +141,11 @@ export function useAppData() {
         tentatives,
         classes,
         procedures,
+        candidatsRecrutement,
+        competencesReferentiel,
+        entretiensEvaluation,
+        actionsDeveloppement,
+        journalAudit,
         rubriquesSaisies,
         parametresApp: {
           periodeActive,
@@ -159,6 +180,11 @@ export function useAppData() {
     tentatives,
     classes,
     procedures,
+    candidatsRecrutement,
+    competencesReferentiel,
+    entretiensEvaluation,
+    actionsDeveloppement,
+    journalAudit,
     rubriquesSaisies,
     periodeActive,
     modePedagogique,
@@ -270,6 +296,9 @@ export function useAppData() {
     setRegles(REGLES_JURIDIQUES_MAROC);
     setTentatives([]);
     setProcedures([]);
+    setCandidatsRecrutement([]);
+    setCompetencesReferentiel([]); setEntretiensEvaluation([]); setActionsDeveloppement([]);
+    setJournalAudit([]);
     setRubriquesSaisies(RUBRIQUES_SAISIES_DEMO);
     calculerTousLesBulletinsPeriode('2025-01', SALARIES_DEMO, EVENEMENTS_PRESENCE_DEMO, RUBRIQUES_SAISIES_DEMO);
     showNotification('Jeu de données de démonstration réinitialisé avec succès.', 'info');
@@ -297,6 +326,9 @@ export function useAppData() {
     setBulletins([]);
     setTentatives([]);
     setProcedures([]);
+    setCandidatsRecrutement([]);
+    setCompetencesReferentiel([]); setEntretiensEvaluation([]); setActionsDeveloppement([]);
+    setJournalAudit([]);
     setRubriquesSaisies([]);
     // Classes et règles conservées intentionnellement.
     showNotification('Données pédagogiques vidées. Vos classes et stagiaires rattachés sont conservés.', 'success');
@@ -306,6 +338,7 @@ export function useAppData() {
    * Ajouter ou modifier un salarié
    */
   const upsertSalarie = (salarie: Salarie) => {
+    ajouterEvenementAudit('salarie', salaries.some((s) => s.id === salarie.id) ? 'modification' : 'creation', salarie.matricule, `Fiche salarié ${salarie.prenom} ${salarie.nom}`);
     setSalaries((prev) => {
       const exists = prev.some((s) => s.id === salarie.id);
       if (exists) {
@@ -323,6 +356,7 @@ export function useAppData() {
    * La sauvegarde automatique propage les suppressions en local et dans le cloud.
    */
   const deleteSalarie = (salarieId: string) => {
+    ajouterEvenementAudit('salarie', 'suppression', salarieId, 'Suppression d’une fiche salarié');
     const sal = salaries.find((s) => s.id === salarieId);
     setSalaries((prev) => prev.filter((s) => s.id !== salarieId));
     setContrats((prev) => prev.filter((c) => c.salarieId !== salarieId));
@@ -360,6 +394,7 @@ export function useAppData() {
    * Ajouter ou modifier un contrat et synchroniser le profil salarié
    */
   const upsertContrat = (contrat: Contrat) => {
+    ajouterEvenementAudit('contrat', contrats.some((c) => c.id === contrat.id) ? 'modification' : 'creation', contrat.numeroContrat, 'Fiche contrat enregistrée');
     setContrats((prev) => {
       const exists = prev.some((c) => c.id === contrat.id);
       if (exists) {
@@ -400,6 +435,7 @@ export function useAppData() {
    * Supprimer un contrat
    */
   const deleteContrat = (contratId: string) => {
+    ajouterEvenementAudit('contrat', 'suppression', contratId, 'Suppression d’un contrat');
     setContrats((prev) => prev.filter((c) => c.id !== contratId));
     showNotification('Contrat supprimé avec succès.', 'info');
   };
@@ -428,6 +464,26 @@ export function useAppData() {
   const deleteProcedure = (procedureId: string) => {
     setProcedures((prev) => prev.filter((p) => p.id !== procedureId));
     showNotification('Procédure disciplinaire supprimée.', 'info');
+  };
+
+  const upsertCandidatRecrutement = (candidat: CandidatRecrutement) => {
+    ajouterEvenementAudit('recrutement', candidatsRecrutement.some((x) => x.id === candidat.id) ? 'modification' : 'creation', candidat.id, 'Fiche candidat mise à jour');
+    const value = normaliserCandidat({ ...candidat, misAJourLe: new Date().toISOString() });
+    setCandidatsRecrutement((prev) => prev.some((item) => item.id === value.id) ? prev.map((item) => item.id === value.id ? value : item) : [...prev, value]);
+    showNotification('Candidat enregistré.', 'success');
+  };
+  const deleteCandidatRecrutement = (id: string) => setCandidatsRecrutement((prev) => prev.filter((item) => item.id !== id));
+  const upsertCompetence = (item: CompetenceReferentiel) => { ajouterEvenementAudit('competence', competencesReferentiel.some((x) => x.id === item.id) ? 'modification' : 'creation', item.id, 'Compétence du référentiel enregistrée'); setCompetencesReferentiel((prev) => prev.some((x) => x.id === item.id) ? prev.map((x) => x.id === item.id ? item : x) : [...prev, item]); };
+  const deleteCompetence = (id: string) => setCompetencesReferentiel((prev) => prev.filter((x) => x.id !== id));
+  const upsertEntretien = (item: EntretienEvaluation) => { ajouterEvenementAudit('entretien', 'creation', item.id, 'Entretien d’évaluation enregistré'); setEntretiensEvaluation((prev) => prev.some((x) => x.id === item.id) ? prev.map((x) => x.id === item.id ? item : x) : [...prev, item]); };
+  const deleteEntretien = (id: string) => setEntretiensEvaluation((prev) => prev.filter((x) => x.id !== id));
+  const upsertActionDeveloppement = (item: ActionDeveloppement) => { ajouterEvenementAudit('formation', 'modification', item.id, 'Action de développement mise à jour'); setActionsDeveloppement((prev) => prev.some((x) => x.id === item.id) ? prev.map((x) => x.id === item.id ? item : x) : [...prev, item]); };
+  const deleteActionDeveloppement = (id: string) => setActionsDeveloppement((prev) => prev.filter((x) => x.id !== id));
+  const ajouterEvenementAudit = (categorie: EvenementAudit['categorie'], action: EvenementAudit['action'], cible: string, resume: string) => setJournalAudit((prev) => [{ id: crypto.randomUUID(), date: new Date().toISOString(), categorie, action, cible, resume }, ...prev].slice(0, 2000));
+  const viderJournalAudit = () => setJournalAudit([]);
+  const restaurerJournalAudit = (items: EvenementAudit[]) => setJournalAudit(items.slice(0, 2000));
+  const restaurerCandidatsRecrutement = (candidats: CandidatRecrutement[]) => {
+    setCandidatsRecrutement(normaliserCandidatsRecrutement(candidats));
   };
 
   /**
@@ -557,6 +613,15 @@ export function useAppData() {
     upsertContrat,
     deleteContrat,
     procedures,
+    candidatsRecrutement,
+    competencesReferentiel,
+    entretiensEvaluation,
+    actionsDeveloppement,
+    journalAudit, ajouterEvenementAudit, viderJournalAudit, restaurerJournalAudit,
+    upsertCompetence, deleteCompetence, upsertEntretien, deleteEntretien, upsertActionDeveloppement, deleteActionDeveloppement,
+    upsertCandidatRecrutement,
+    deleteCandidatRecrutement,
+    restaurerCandidatsRecrutement,
     upsertProcedure,
     deleteProcedure,
     upsertEvenementPresence,
