@@ -15,7 +15,7 @@ import {
   BellRing,
   Clock3
 } from 'lucide-react';
-import { BulletinPaie, Contrat, DemandeConge, Entreprise, MissionExercice, ModePedagogique, Salarie } from '../../types';
+import { BulletinPaie, Contrat, DemandeConge, Entreprise, MissionExercice, ModePedagogique, Salarie, TentativeExercice } from '../../types';
 import { formatMAD } from '../../services/exportService';
 import { OngletNavigation } from '../common/NavigationTabs';
 import { Card, Kpi, SectionTitle, ZelligeHeader, Button } from '../ui/kit';
@@ -27,6 +27,7 @@ interface DashboardViewProps {
   contrats: Contrat[];
   demandesConges: DemandeConge[];
   missions: MissionExercice[];
+  tentatives: TentativeExercice[];
   periodeActive: string;
   modePedagogique: ModePedagogique;
   onNavigate: (onglet: OngletNavigation) => void;
@@ -39,6 +40,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   contrats,
   demandesConges,
   missions,
+  tentatives,
   periodeActive,
   modePedagogique,
   onNavigate
@@ -81,7 +83,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       titre: 'Réaliser une mission',
       description: 'Mettez vos connaissances en pratique avec une correction guidée.',
       onglet: 'missions',
-      terminee: false
+      terminee: tentatives.some((t) => t.statut === 'remis' || t.statut === 'corrige')
     }
   ];
   const etapesTerminees = etapesParcours.filter((etape) => etape.terminee).length;

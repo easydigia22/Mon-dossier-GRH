@@ -296,6 +296,7 @@ export default function App({ userEmail, role, onSignOut }: AppProps) {
               contrats={contrats}
               demandesConges={demandesConges}
               missions={missions}
+              tentatives={tentatives}
               periodeActive={periodeActive}
               modePedagogique={modePedagogique}
               onNavigate={setOngletActif}
